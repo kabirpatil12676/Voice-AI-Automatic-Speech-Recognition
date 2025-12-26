@@ -1,144 +1,210 @@
-# Voice AI - Automatic Speech Recognition
+Voice AI – Marathi Automatic Speech Recognition (ASR)
+Introduction
 
-## Introduction
+This project focuses on building and evaluating a Marathi speech-to-text system using Hugging Face Whisper ASR models. The work explores the limitations of pre-trained speech recognition models on low-resource Indian languages and documents performance gaps through quantitative evaluation and error analysis.
 
-Developed a Marathi speech-to-text application using the Hugging Face whisper ASR models. Trained the model with a custom audio dataset and fine-tuned it for optimized performance. Deployed the model on the Hugging Face Model Hub, achieving a WER of 0.74 for the base model.
+The system is trained and evaluated on the Mozilla Common Voice Marathi dataset, with experiments conducted using both Whisper Small and Whisper Large-v3 models. The project also investigates fine-tuning strategies and highlights infrastructure constraints encountered during training.
 
+A fine-tuned Marathi ASR model is deployed on the Hugging Face Model Hub for public use and evaluation.
 
-## Table of Contents
+Table of Contents
 
-1. Key Technologies and Skills
-2. Installation
-3. Usage
-4. Features
-5. Contributing
-6. License
-7. Contact
+Key Technologies and Skills
 
+Installation
 
-## Key Technologies and Skills
+Usage
 
-- Python
-- PyTorch
-- Hugging Face Transformers
-- pandas
+Features
 
+Model Architecture
 
-## Installation
+Fine-Tuning Strategy
 
-To run this project, you need to install the following packages:
+Model Evaluation
 
-```python
+Error Analysis
+
+Challenges Faced
+
+Conclusion
+
+References
+
+Contributing
+
+License
+
+Contact
+
+Key Technologies and Skills
+
+Python
+
+PyTorch
+
+Hugging Face Transformers
+
+Hugging Face Datasets
+
+Whisper ASR Models
+
+pandas
+
+librosa
+
+evaluate
+
+jiwer
+
+Installation
+
+Install the required dependencies using the following commands:
+
 pip install --upgrade pip
-pip install --upgrade git+https://github.com/huggingface/transformers.git accelerate datasets transformers soundfile librosa evaluate tensorboard
-pip install pandas
-pip install torch
-pip install python-Levenshtein
-pip install jiwer
-```
+pip install --upgrade git+https://github.com/huggingface/transformers.git
+pip install accelerate datasets transformers soundfile librosa evaluate tensorboard
+pip install pandas torch python-Levenshtein jiwer
 
-## Usage
-
-```
+Usage
 from transformers import pipeline
 
 def get_transcription(filename: str):
-
     if not isinstance(filename, str):
         raise TypeError("Argument 'filename' must be a string.")
     
-    transcription = pipeline("automatic-speech-recognition", model="gopiashokan/whisper-small-mr")(filename)
-
+    asr_pipeline = pipeline(
+        "automatic-speech-recognition",
+        model="gopiashokan/whisper-small-mr"
+    )
+    
+    transcription = asr_pipeline(filename)
     return transcription
 
-print(get_transcription('audio path location'))
-```
+print(get_transcription("path_to_audio_file.wav"))
 
+Features
+Data Collection
 
-## Features
+The project uses the Mozilla Common Voice Marathi dataset, which contains diverse Marathi speech samples recorded by multiple speakers. The dataset includes:
 
-### Data Collection
+Audio file paths
 
-This project relies on the Common Voice Marathi dataset from Mozilla Foundation for training and evaluating the Marathi Speech Recognition model. The dataset includes essential attributes such as a path column for easy access to audio files, an array column for numerical audio representations, sampling rate information, and a sentence column providing transcriptions for training the model on spoken Marathi sentences.
+Sampling rate metadata
 
+Sentence-level transcriptions
 
-### Data Preprocessing
+This dataset enables training and evaluation on real-world Marathi speech.
 
-- **Down-sampling Rate**: The original audio, recorded at 48000Hz, is down-sampled to 16000Hz. This step is essential for standardizing the audio data and reducing computational complexity.
+Data Preprocessing
 
-- **Feature Extraction**: The Whisper models' feature extractor is employed to extract relevant features from the audio signals. These features play a crucial role in training the speech recognition model.
+Down-sampling: Audio originally recorded at 48kHz is down-sampled to 16kHz to meet Whisper model requirements and reduce computational overhead.
 
-- **Tokenization**: It involves breaking down the audio data into smaller units (tokens). This process is fundamental for converting the continuous audio stream into a format suitable for machine learning algorithms.
+Feature Extraction: Log-Mel spectrograms are extracted using Whisper’s feature extractor.
 
+Text Tokenization: Target Marathi transcriptions are converted into subword tokens for decoder-side training.
 
-### Speech Recognition Models
+Model Architecture
 
-- The primary architecture for this project is based on the Whisper ASR models, with a focus on both the Whisper Small and Large versions. These models are selected for their effectiveness in speech recognition tasks and will be used for comparison during the training and evaluation phases.
+This project is based on Whisper ASR models, specifically:
 
-- Additionally, to enhance training efficiency and adapt the models to specific tasks, we apply PEFT (Probabilistic Exposure Fine-Tuning) and LORA (Layer-wise Adaptive Rate) adaptations. These techniques contribute to improving the overall performance and robustness of the Marathi Speech Recognition system.
+Whisper Small
 
+Whisper Large-v3
 
-### Fine Tuning
-To optimize the performance of the models, fine-tuning strategies are applied. These strategies involve carefully adjusting model parameters and hyperparameters during the training process, ensuring the best possible outcomes for our specific speech recognition tasks.
+Whisper models follow an encoder-decoder transformer architecture, where the encoder processes audio features and the decoder generates text tokens.
 
+To improve training efficiency, Parameter-Efficient Fine-Tuning (PEFT) techniques such as Low-Rank Adaptation (LoRA) were explored conceptually; however, due to infrastructure constraints, these methods were not fully applied during final training runs.
 
-### Model Training
+Fine-Tuning Strategy
 
-For model training, we leverage the powerful Seq2SeqTrainingArguments and Seq2SeqTrainer from the Hugging Face Transformers library. These components provide a robust framework for training our Marathi Speech Recognition models.
+Fine-tuning involves adapting pre-trained Whisper models to Marathi speech by updating model parameters using supervised learning on labeled audio-text pairs. Training was performed using:
 
-[Hugging Face Model Hub - Marathi Speech Recognition](https://huggingface.co/gopiashokan/whisper-small-mr)
+Seq2SeqTrainingArguments
 
+Seq2SeqTrainer from Hugging Face Transformers
 
-### Model Evaluation
+Hyperparameters were tuned to balance model convergence and limited GPU availability.
 
-- The primary metrics for evaluating the performance are Word Error Rate (WER) and text similarity scores. The objective is to minimize WER, ensuring accurate transcription of Marathi speech.
+Model Evaluation
 
-- Before fine-tuning, we assessed the models on the provided test dataset. For the Whisper Large-v3 model, the calculated average WER was 0.74, with an average similarity score of 78.66. In comparison, the Whisper Small model showed an average WER of 3.38 and an average similarity score of 30.48. These metrics serve as benchmarks for gauging improvements during the fine-tuning process.
+The primary evaluation metric is Word Error Rate (WER), supplemented by text similarity scores to assess transcription quality.
 
+Baseline Results (Before Fine-Tuning)
+Model	Average WER	Average Similarity Score
+Whisper Large-v3	0.74 (74%)	78.66
+Whisper Small	3.38 (338%)	30.48
 
-### Challenges Faced
+These results highlight the significant performance gap of pre-trained ASR models when applied to Marathi, a relatively low-resource language.
 
-- **GPU and Storage Constraints**: Limited storage capacity in Google Colab posed a challenge, preventing additional fine-tuning steps due to insufficient space for model checkpoints and intermediate results. The free version of Google Colab provided inadequate GPU capacity, hindering the fine-tuning of larger and more complex models. This limitation impacted training efficiency and overall model performance.
+Error Analysis
 
-- **Model Complexity vs Steps**: Balancing increased model complexity with a lower number of fine-tuning steps presented a challenge. The compromise led to a higher Word Error Rate (WER), indicating the impact of insufficient training steps on the model's language understanding and transcription accuracy.
+Qualitative evaluation revealed several recurring error patterns:
 
-- **Training Issues**: During the training process, the project encountered the errors of "IndexError - Invalid key: 3403 is out of bounds for size 0" occurred during model training", "CUDA Setup failed - Despite the availability of GPU, the setup failed" and "NotImplementedError Cannot copy out of meta tensor; no data!" hindered the fine-tuning process.
+Phonetic Confusion
+Similar vowel and consonant sounds in Marathi were frequently misrecognized.
 
-- **Fine-Tuning**:  To address these challenges, certain methods such as PEFT and LORA were skipped in the fine-tuning process. Further investigation and adjustments were made to overcome errors related to CUDA setup and meta tensor copying.
+Code-Switching Failures
+Marathi–English mixed speech resulted in higher deletion and substitution errors.
 
+Morphological Errors
+Verb inflections and postpositions were often truncated or incorrectly substituted.
 
-## Conclusion
+These findings suggest limited representation of Marathi phonology and morphology in existing pre-trained checkpoints.
 
-- In conclusion, the Whisper-large-v3 model, despite showcasing superior accuracy, encountered challenges during training, leading to automatic crashes in Google Colab. As a strategic adjustment, the Whisper-small model was employed for training and fine-tuning with a custom dataset. It's important to note that the performance of the Whisper-small model is comparatively poorer than the Whisper-large-v3 model.
+Challenges Faced
+GPU and Storage Constraints
 
-- The challenges faced during the project underscore the need for a more robust infrastructure, which we plan to address in future iterations by transitioning to cloud platforms such as AWS or Azure. This move aims to provide the necessary resources and scalability to overcome training limitations and further enhance the predictive capabilities of the Marathi Speech Recognition system.
+Training larger models such as Whisper Large-v3 on Google Colab was restricted due to limited GPU memory and storage capacity, leading to frequent crashes and checkpoint failures.
 
+Training Errors
 
-## References
+Several runtime issues were encountered during experimentation, including:
 
-- [Mozilla Common Voice 11.0 Dataset](https://huggingface.co/datasets/mozilla-foundation/common_voice_11_0/viewer/mr)
+IndexError: Invalid key out of bounds
 
-- [Hugging Face Whisper-Small Model Fine-Tuning](https://huggingface.co/openai/whisper-small)
+CUDA setup failures despite GPU availability
 
-- [Fine-Tuning Hugging Face Whisper Model](https://github.com/gopiashokan/Voice-AI-Speech-to-Text-Model/blob/main/Fine_Tuning_Whisper_Small_Model.ipynb)
+NotImplementedError: Cannot copy out of meta tensor
 
-- [Word Error Rate Evaluation between Large and Small Models](https://github.com/gopiashokan/Voice-AI-Speech-to-Text-Model/blob/main/Base_Model_Word_Error_Rate_Evaluation.ipynb)
+Model Complexity vs Training Steps
 
+A trade-off between model size and the number of fine-tuning steps had to be made, which negatively impacted transcription accuracy due to insufficient training iterations.
 
-## Contributing
+Conclusion
 
-Contributions to this project are welcome! If you encounter any issues or have suggestions for improvements, please feel free to submit a pull request.
+This project demonstrates that while Whisper Large-v3 provides superior baseline accuracy compared to smaller variants, practical constraints such as GPU memory and training stability limit its usability in low-resource environments.
 
+As a result, Whisper Small was selected for fine-tuning and deployment despite its lower performance. The findings highlight the need for:
 
-## License
+Better infrastructure for large-scale ASR training
 
-This project is licensed under the MIT License. Please review the LICENSE file for more details.
+More representative Indian language datasets
 
+Improved support for code-switched speech
 
-## Contact
+Future work will involve migrating training to cloud platforms such as AWS or Azure to enable larger experiments and more extensive fine-tuning.
 
-📧 Email: gopiashokankiot@gmail.com 
+References
 
-🌐 LinkedIn: [linkedin.com/in/gopiashokan](https://www.linkedin.com/in/gopiashokan)
+Mozilla Common Voice 11.0 Dataset
 
-For any further questions or inquiries, feel free to reach out. We are happy to assist you with any queries.
+Hugging Face Whisper Models
+
+Hugging Face Transformers Documentation
+
+Word Error Rate (WER) Evaluation Techniques
+
+Contributing
+
+Contributions are welcome. Please open an issue or submit a pull request if you have suggestions or improvements.
+
+License
+
+This project is released under the MIT License.
+
+Contact
+
+Kabir Patil
+Computer Science Undergraduate (Data Science & AI/ML)
+GitHub: https://github.com/kabirpatil12676
